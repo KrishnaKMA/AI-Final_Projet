@@ -1,0 +1,68 @@
+{
+ "pruning_d8": {
+  "positions": 16,
+  "same_result_every_time": true,
+  "ab_avg_nodes": 12470.625,
+  "mm_avg_nodes": 5535047.8125,
+  "ab_avg_s": 0.29025876872765366,
+  "mm_avg_s": 276.07770688124583,
+  "ab_avg_pruned": 14969.1875
+ },
+ "matches": [
+  {
+   "a": "d8-B",
+   "b": "d2-B",
+   "games": 98,
+   "a_wins": 72,
+   "b_wins": 20,
+   "draws": 6,
+   "a_avg_nodes": 6911.392833876222,
+   "a_avg_ms": 381.4615137443547,
+   "a_max_ms": 3164.167999988422
+  },
+  {
+   "a": "d8-B",
+   "b": "d4-B",
+   "games": 98,
+   "a_wins": 71,
+   "b_wins": 24,
+   "draws": 3,
+   "a_avg_nodes": 6712.482367758186,
+   "a_avg_ms": 322.9184727961114,
+   "a_max_ms": 2300.2429000334814
+  },
+  {
+   "a": "d8-B",
+   "b": "d6-B",
+   "games": 98,
+   "a_wins": 66,
+   "b_wins": 20,
+   "draws": 12,
+   "a_avg_nodes": 7136.720957384705,
+   "a_avg_ms": 381.8075979576064,
+   "a_max_ms": 3746.7237000819296
+  },
+  {
+   "a": "d8-B",
+   "b": "d8-A",
+   "games": 98,
+   "a_wins": 59,
+   "b_wins": 32,
+   "draws": 7,
+   "a_avg_nodes": 6686.448337292161,
+   "a_avg_ms": 428.3163505343658,
+   "a_max_ms": 3592.8255999460816
+  }
+ ],
+ "hardest_positions": {
+  "positions": 100,
+  "old_avg_nodes": 196224.1,
+  "old_max_nodes": 1740125,
+  "depth8_avg_nodes": 14804.26,
+  "depth8_max_nodes": 39341,
+  "depth8_max_s": 0.4583002000581473,
+  "with_1s_limit_max_s": 1.0125356999924406,
+  "with_1s_limit_avg_depth": 10.55
+ },
+ "runtime_s": 613.0992678999901
+}
