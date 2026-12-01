@@ -1,15 +1,10 @@
-# Requirement tests for the game and the finished AI
-# These check goals for the project, a failing one means a goal isnt met yet
+# Project goals, a failing test means that goal isnt met yet
 #
-# Speed is tested on the AI we play with (depth 8 minimum + 1 second to look deeper),
-# one move at a time like in a real game
-# Strength matches use the same AI without the extra second, so the results
-# come out exactly the same every run (how deep it gets in 1 second depends on the computer)
-# The opponents are plain searches that look exactly 2 or 6 moves ahead and nothing else
+# Speed uses the AI we play with (depth 8 plus 1 second to look deeper)
+# Matches leave out the extra second so the results are the same every run
+# The opponents look exactly 2 or 6 moves ahead and nothing more
 #
-# TestQuickRequirements runs in seconds
-# TestSpeedRequirement takes about a minute
-# TestMatchRequirements plays 294 games on all CPU cores (a few minutes)
+# Quick tests take seconds, speed about a minute, matches a few minutes (294 games)
 # Run with: python -m unittest test_requirements -v
 
 import json
@@ -76,9 +71,8 @@ class TestQuickRequirements(unittest.TestCase):
 # Speed
 
 class TestSpeedRequirement(unittest.TestCase):
-    # The 100 positions the old depth 8 AI found slowest in 294 test games
-    # (up to 1.7 million states and 98 seconds for one move)
-    # Every one should now take under 2 seconds with the AI we play with
+    # The 100 positions the old AI was slowest on (up to 98 seconds for one move)
+    # Each one should now take under 2 seconds
     def test_every_move_under_2_seconds(self):
         with open(os.path.join(HERE, "results", "hardest_positions.json")) as f:
             positions = json.load(f)

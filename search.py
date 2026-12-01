@@ -10,6 +10,9 @@
 #   depth        moves to look ahead, always finished (default 8)
 #   heuristic    "A" or "B", or your own function(ai, opp, mask, ai_first)
 #   alpha_beta   False turns off pruning, same answer but much slower
+#   speedups     False turns off the extras below so alpha beta can be measured on its own
+#                (saved scores table, shortcuts, trying the last best move first,
+#                searching 1 then 2 then 3 deep, endgame), middle columns still go first
 #   endgame      when this many empty cells are left, look all the way to the end (default 16, 0 = off)
 #   time_limit   seconds, any time left over is used to look deeper
 #   seed         same seed = same random picks between equal moves
@@ -35,12 +38,13 @@ class TimeUp(Exception):
 
 class SearchEngine:
     def __init__(self, depth=8, heuristic="B", alpha_beta=True, endgame=16,
-                 time_limit=None, seed=None):
+                 time_limit=None, seed=None, speedups=True):
         if depth < 1:
             raise ValueError("depth must be at least 1")
         self.depth = depth
         self.heuristic = HEURISTICS.get(heuristic, heuristic)
         self.alpha_beta = alpha_beta
+        self.speedups = speedups and alpha_beta   # plain minimax never uses them
         self.endgame = endgame
         self.time_limit = time_limit
         self.rng = random.Random(seed)
@@ -63,7 +67,7 @@ class SearchEngine:
         self.deadline = None
         t0 = time.perf_counter()
 
-        if self.alpha_beta:
+        if self.speedups:
             col, score, reached = self.deepen(ai, opp, mask, t0)
         else:
             col, score = self.root(ai, opp, mask, self.depth)
@@ -100,7 +104,7 @@ class SearchEngine:
     # Score every column we could play now and pick the best
     # If columns tie we pick one at random so games are different
     def root(self, ai, opp, mask, depth):
-        if self.alpha_beta:
+        if self.speedups:
             moves = self.ordered_moves(opp, mask, (ai, mask))
         else:
             moves = [c for c in MOVE_ORDER if can_play(mask, c)]
@@ -112,7 +116,7 @@ class SearchEngine:
             if is_win(ai | stone):
                 val = WIN_SCORE + depth
             else:
-                # best - 1 so a column that ties still gets its real score
+                # best minus 1 so a column that ties still gets its real score
                 alpha = best - 1 if self.alpha_beta else -math.inf
                 val = self.minimax(ai | stone, opp, mask | stone,
                                    depth - 1, alpha, math.inf, maximizing=False)
@@ -136,7 +140,7 @@ class SearchEngine:
         if depth == 0:
             return self.heuristic(ai, opp, mask, self.ai_first)  # cant look further so guess
 
-        if not self.alpha_beta:
+        if not self.speedups:
             moves = [c for c in MOVE_ORDER if can_play(mask, c)]
             return self.try_moves(ai, opp, mask, depth, alpha, beta, maximizing, moves)
 
@@ -186,9 +190,9 @@ class SearchEngine:
         return self.ordered_moves(them, mask, (ai, mask))
 
     # Legal columns with the most likely best first
-    # 1. the best move from last time we searched this position
-    # 2. middle columns before edge columns
-    # 3. moves right under an opponent threat last, they let the opponent win on top
+    # 1) the best move from last time we searched this position
+    # 2) middle columns before edge columns
+    # 3) moves right under an opponent threat last, they let the opponent win on top
     def ordered_moves(self, them, mask, key):
         under_threat = winning_cells(them, mask) >> 1
         first = self.best_move.get(key)
@@ -231,6 +235,6 @@ class SearchEngine:
                 self.pruned += len(moves) - i - 1                # moves we skipped
                 break
 
-        if self.alpha_beta:
+        if self.speedups:
             self.best_move[(ai, mask)] = best_col
         return best

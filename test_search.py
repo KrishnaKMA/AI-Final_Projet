@@ -151,21 +151,29 @@ class TestHeuristics(unittest.TestCase):
 # Search
 
 class TestSearch(unittest.TestCase):
-    # Pruning, move ordering, the shortcuts and the transposition table must not change the answer
-    # endgame=0 so both search exactly the same depth
-    # Plain minimax scores every column exactly so it knows every tied best move
+    # Faster search must still give the same answer as plain minimax
+    # Minimax scores every column so it knows every tied best move
+    def check_same_as_minimax(self, positions, heuristic, **settings):
+        for g in positions:
+            bits = B.from_game(g)
+            fast = S.SearchEngine(4, heuristic, seed=0, **settings)
+            mm = S.SearchEngine(4, heuristic, alpha_beta=False)
+            col, score = fast.search(*bits)
+            _, score_mm = mm.search(*bits)
+            best_mm = {c for c, v in mm.root_scores.items() if v == score_mm}
+            self.assertEqual(score, score_mm)
+            self.assertIn(col, best_mm)
+            self.assertLessEqual(fast.nodes, mm.nodes)
+            self.assertEqual(fast.stats["depth"], 4)
+
+    # Our full AI, endgame=0 so it searches exactly depth 4 like minimax
     def test_alpha_beta_gives_same_result_as_plain_minimax(self):
         for h in ("A", "B"):
-            for g in random_positions(40, seed=5):
-                bits = B.from_game(g)
-                ab = S.SearchEngine(4, h, endgame=0, seed=0)
-                mm = S.SearchEngine(4, h, alpha_beta=False)
-                col_ab, score_ab = ab.search(*bits)
-                _, score_mm = mm.search(*bits)
-                best_mm = {c for c, v in mm.root_scores.items() if v == score_mm}
-                self.assertEqual(score_ab, score_mm)
-                self.assertIn(col_ab, best_mm)
-                self.assertLessEqual(ab.nodes, mm.nodes)
+            self.check_same_as_minimax(random_positions(40, seed=5), h, endgame=0)
+
+    # Only alpha beta on, the other speedups off
+    def test_plain_alpha_beta_gives_same_result_as_minimax(self):
+        self.check_same_as_minimax(random_positions(40, seed=8), "B", speedups=False)
 
     def test_default_depth_is_8(self):
         self.assertEqual(S.SearchEngine().depth, 8)

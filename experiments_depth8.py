@@ -48,9 +48,10 @@ def match(pool, a, b):
             + [(b, a, o, i + len(OPENINGS)) for i, o in enumerate(OPENINGS)])
     res = list(pool.map(_job, jobs, chunksize=1))
     aw = bw = d = 0
-    a_moves = []
-    for i, (w, _, m1, m2) in enumerate(res):
+    a_moves, lengths = [], []
+    for i, (w, n, m1, m2) in enumerate(res):
         a_first = i < len(OPENINGS)
+        lengths.append(n)
         a_moves += m1 if a_first else m2
         if w == 0:
             d += 1
@@ -60,17 +61,21 @@ def match(pool, a, b):
             bw += 1
     return {"a": f"d{a[0]}-{a[1]}", "b": f"d{b[0]}-{b[1]}", "games": len(res),
             "a_wins": aw, "b_wins": bw, "draws": d,
+            "avg_length": statistics.mean(lengths),
             "a_avg_nodes": statistics.mean(m[0] for m in a_moves),
             "a_avg_ms": 1000 * statistics.mean(m[1] for m in a_moves),
             "a_max_ms": 1000 * max(m[1] for m in a_moves)}
 
 
+# mode is "minimax", "alpha_beta" (pruning only) or "full" (our AI with every speedup)
+# endgame 0 so all three search exactly depth 8
 def _cost_job(args):
-    opening, alpha_beta = args
+    opening, mode = args
     g = Connect4()
     for c in opening:
         g.play(c)
-    e = S.SearchEngine(8, "B", alpha_beta=alpha_beta, seed=0)
+    e = S.SearchEngine(8, "B", alpha_beta=mode != "minimax", endgame=0,
+                       speedups=mode == "full", seed=0)
     e.choose_move(g)
     best = {c for c, v in e.root_scores.items() if v == e.stats["score"]}
     return dict(e.stats, best_moves=best)
@@ -81,34 +86,43 @@ def main():
     R = {}
     t0 = time.perf_counter()
     with ProcessPoolExecutor() as pool:
-        print("[1] Depth 8: Minimax vs Minimax + Alpha-Beta (same 16 positions) ...")
+        print("[1] Depth 8: Minimax vs Alpha-Beta vs our full AI (same 16 positions and heuristic) ...")
         positions = [(3, 3, a, b) for a in range(7) for b in range(7) if (a, b) != (3, 3)][:16]
-        ab = list(pool.map(_cost_job, [(p, True) for p in positions]))
-        mm = list(pool.map(_cost_job, [(p, False) for p in positions]))
-        R["pruning_d8"] = {
-            "positions": len(positions),
-            # plain minimax scores every move exactly so it knows all the tied best moves
-            "same_result_every_time": all(x["score"] == y["score"] and x["move"] in y["best_moves"]
-                                          for x, y in zip(ab, mm)),
-            "ab_avg_nodes": statistics.mean(x["nodes"] for x in ab),
-            "mm_avg_nodes": statistics.mean(x["nodes"] for x in mm),
-            "ab_avg_s": statistics.mean(x["time_s"] for x in ab),
-            "mm_avg_s": statistics.mean(x["time_s"] for x in mm),
-            "ab_avg_pruned": statistics.mean(x["pruned_branches"] for x in ab),
-        }
-        print("   ", R["pruning_d8"])
+        runs = {mode: list(pool.map(_cost_job, [(p, mode) for p in positions]))
+                for mode in ("minimax", "alpha_beta", "full")}
+        mm = runs["minimax"]
+        R["pruning_d8"] = {"positions": len(positions)}
+        for mode, rows in runs.items():
+            R["pruning_d8"][mode] = {
+                # plain minimax scores every move exactly so it knows all the tied best moves
+                "same_result_as_minimax": all(x["score"] == y["score"] and x["move"] in y["best_moves"]
+                                              for x, y in zip(rows, mm)),
+                "avg_nodes": statistics.mean(x["nodes"] for x in rows),
+                "avg_s": statistics.mean(x["time_s"] for x in rows),
+                "avg_pruned_branches": statistics.mean(x["pruned_branches"] for x in rows),
+                "states_cut_vs_minimax_pct": 100 * (1 - sum(x["nodes"] for x in rows)
+                                                    / sum(y["nodes"] for y in mm)),
+            }
+            print(f"    {mode}: {R['pruning_d8'][mode]}")
 
-        print("[2] Our AI vs plain shallower searches, and Heuristic A vs B ...")
+        print("[2] Depth vs depth, our AI vs shallower searches, and Heuristic A vs B ...")
         # (depth, heuristic, alpha_beta, endgame)
+        # endgame 0 means it searches exactly that depth and nothing more
         # No time limit here so the results come out the same every run
         our_ai = (8, "B", True, 16)
         R["matches"] = []
-        for a, b in [(our_ai, (2, "B", True, 0)), (our_ai, (4, "B", True, 0)),
-                     (our_ai, (6, "B", True, 0)), (our_ai, (8, "A", True, 16))]:
+        for a, b in [((4, "B", True, 0), (2, "B", True, 0)),   # deeper vs shallower
+                     ((6, "B", True, 0), (4, "B", True, 0)),
+                     (our_ai, (2, "B", True, 0)), (our_ai, (4, "B", True, 0)),
+                     (our_ai, (6, "B", True, 0)),
+                     (our_ai, (8, "A", True, 16)),             # same depth, B vs A
+                     ((4, "B", True, 0), (6, "A", True, 0)),   # better heuristic but shallower
+                     ((6, "B", True, 0), (8, "A", True, 0))]:
             m = match(pool, a, b)
             R["matches"].append(m)
             print(f"    {m['a']} vs {m['b']}: {m['a_wins']}-{m['b_wins']}-{m['draws']}  "
-                  f"avg {m['a_avg_ms']:.0f} ms/move, max {m['a_max_ms']:.0f} ms")
+                  f"avg length {m['avg_length']:.1f}, avg {m['a_avg_ms']:.0f} ms/move, "
+                  f"max {m['a_max_ms']:.0f} ms")
 
     print("[3] Speed on the 100 positions the old AI found slowest (one at a time) ...")
     with open(os.path.join(OUT, "hardest_positions.json")) as f:

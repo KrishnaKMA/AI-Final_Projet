@@ -46,11 +46,11 @@ def cells_above(cells):
 # Centre: +3 for each AI piece in the middle column
 #
 # A threat is an empty cell where one more piece wins
-# 1. A threat above the other player's threat in the same column is dead,
+# 1) A threat above the other player's threat in the same column is dead,
 #    the lower one gets used first
-# 2. Player 1 wants threats on odd rows, Player 2 wants them on even rows,
+# 2) Player 1 wants threats on odd rows, Player 2 wants them on even rows,
 #    when the board fills up that decides who gets to use theirs
-# 3. Two threats right on top of each other are nearly a win,
+# 3) Two threats right on top of each other are nearly a win,
 #    blocking the bottom one lets you play the top one
 #
 #   AI threat               +4, or +12 on a good row for the AI

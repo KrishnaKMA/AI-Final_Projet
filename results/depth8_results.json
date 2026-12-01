@@ -1,14 +1,53 @@
 {
  "pruning_d8": {
   "positions": 16,
-  "same_result_every_time": true,
-  "ab_avg_nodes": 12470.625,
-  "mm_avg_nodes": 5535047.8125,
-  "ab_avg_s": 0.29025876872765366,
-  "mm_avg_s": 276.07770688124583,
-  "ab_avg_pruned": 14969.1875
+  "minimax": {
+   "same_result_as_minimax": true,
+   "avg_nodes": 5535047.8125,
+   "avg_s": 219.4599782625,
+   "avg_pruned_branches": 0,
+   "states_cut_vs_minimax_pct": 0.0
+  },
+  "alpha_beta": {
+   "same_result_as_minimax": true,
+   "avg_nodes": 59338.75,
+   "avg_s": 1.574979418750047,
+   "avg_pruned_branches": 78840.0625,
+   "states_cut_vs_minimax_pct": 98.9279451233286
+  },
+  "full": {
+   "same_result_as_minimax": true,
+   "avg_nodes": 12470.625,
+   "avg_s": 0.36215442500002837,
+   "avg_pruned_branches": 14969.1875,
+   "states_cut_vs_minimax_pct": 99.77469706816558
+  }
  },
  "matches": [
+  {
+   "a": "d4-B",
+   "b": "d2-B",
+   "games": 98,
+   "a_wins": 49,
+   "b_wins": 39,
+   "draws": 10,
+   "avg_length": 36.183673469387756,
+   "a_avg_nodes": 251.0149075730471,
+   "a_avg_ms": 9.879985211684009,
+   "a_max_ms": 39.868099999694095
+  },
+  {
+   "a": "d6-B",
+   "b": "d4-B",
+   "games": 98,
+   "a_wins": 60,
+   "b_wins": 24,
+   "draws": 14,
+   "avg_length": 35.37755102040816,
+   "a_avg_nodes": 1541.926399026764,
+   "a_avg_ms": 64.27442445255643,
+   "a_max_ms": 353.4885000003669
+  },
   {
    "a": "d8-B",
    "b": "d2-B",
@@ -16,9 +55,10 @@
    "a_wins": 72,
    "b_wins": 20,
    "draws": 6,
+   "avg_length": 33.09183673469388,
    "a_avg_nodes": 6911.392833876222,
-   "a_avg_ms": 381.4615137443547,
-   "a_max_ms": 3164.167999988422
+   "a_avg_ms": 299.0009304234527,
+   "a_max_ms": 2364.915699999983
   },
   {
    "a": "d8-B",
@@ -27,9 +67,10 @@
    "a_wins": 71,
    "b_wins": 24,
    "draws": 3,
+   "avg_length": 34.173469387755105,
    "a_avg_nodes": 6712.482367758186,
-   "a_avg_ms": 322.9184727961114,
-   "a_max_ms": 2300.2429000334814
+   "a_avg_ms": 271.7990426952166,
+   "a_max_ms": 1951.162999999724
   },
   {
    "a": "d8-B",
@@ -38,9 +79,10 @@
    "a_wins": 66,
    "b_wins": 20,
    "draws": 12,
+   "avg_length": 36.724489795918366,
    "a_avg_nodes": 7136.720957384705,
-   "a_avg_ms": 381.8075979576064,
-   "a_max_ms": 3746.7237000819296
+   "a_avg_ms": 284.76729299475085,
+   "a_max_ms": 2097.406299999875
   },
   {
    "a": "d8-B",
@@ -49,9 +91,34 @@
    "a_wins": 59,
    "b_wins": 32,
    "draws": 7,
+   "avg_length": 36.234693877551024,
    "a_avg_nodes": 6686.448337292161,
-   "a_avg_ms": 428.3163505343658,
-   "a_max_ms": 3592.8255999460816
+   "a_avg_ms": 265.82471526128273,
+   "a_max_ms": 1916.508999999678
+  },
+  {
+   "a": "d4-B",
+   "b": "d6-A",
+   "games": 98,
+   "a_wins": 52,
+   "b_wins": 39,
+   "draws": 7,
+   "avg_length": 35.45918367346939,
+   "a_avg_nodes": 248.59683313032886,
+   "a_avg_ms": 10.097626309379738,
+   "a_max_ms": 46.072600000115926
+  },
+  {
+   "a": "d6-B",
+   "b": "d8-A",
+   "games": 98,
+   "a_wins": 37,
+   "b_wins": 54,
+   "draws": 7,
+   "avg_length": 36.41836734693877,
+   "a_avg_nodes": 1440.8591800356505,
+   "a_avg_ms": 57.53759881163794,
+   "a_max_ms": 334.44420000023456
   }
  ],
  "hardest_positions": {
@@ -60,9 +127,9 @@
   "old_max_nodes": 1740125,
   "depth8_avg_nodes": 14804.26,
   "depth8_max_nodes": 39341,
-  "depth8_max_s": 0.4583002000581473,
-  "with_1s_limit_max_s": 1.0125356999924406,
-  "with_1s_limit_avg_depth": 10.55
+  "depth8_max_s": 0.7169945999999072,
+  "with_1s_limit_max_s": 1.0268154999998842,
+  "with_1s_limit_avg_depth": 10.35
  },
- "runtime_s": 613.0992678999901
+ "runtime_s": 543.5466898999998
 }
